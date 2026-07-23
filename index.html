@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <!-- viewport 是响应式适配手机的关键 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>食谱卡片生成器</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <!--
+    高清截图库 html2canvas（已本地化，断网也可用）：
+    - 仅用于「导出为图片」功能
+    - 本工具的所有数据（含图片）都在本地处理，不上传任何服务器
+  -->
+  <script src="assets/js/html2canvas.min.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <h1>🍳 食谱卡片生成器</h1>
+    <p class="subtitle">左侧编辑 · 右侧实时预览 · 一键导出高清 PNG（手机/电脑通用）</p>
+    <button type="button" id="open-lib" class="header-btn">📖 我的菜单</button>
+  </header>
+
+  <main class="layout">
+    <!-- ============ 左栏：编辑区 ============ -->
+    <section class="editor" aria-label="食谱编辑区">
+      <h2 class="panel-title">① 填写食谱</h2>
+
+      <!-- 基本信息 -->
+      <fieldset class="group">
+        <legend>基本信息</legend>
+
+        <label class="field">
+          <span>食谱名称</span>
+          <input type="text" id="f-name" placeholder="例如：西红柿炒蛋" />
+        </label>
+
+        <label class="field">
+          <span>封面图</span>
+          <input type="file" id="f-cover" accept="image/*" />
+          <div id="cover-thumb" class="thumb-wrap"></div>
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>烹饪时长</span>
+            <input type="text" id="f-duration" placeholder="例如：15 分钟" />
+          </label>
+          <label class="field">
+            <span>难易程度</span>
+            <select id="f-difficulty">
+              <option value="简单">简单</option>
+              <option value="中等">中等</option>
+              <option value="困难">困难</option>
+            </select>
+          </label>
+        </div>
+      </fieldset>
+
+      <!-- 食材清单（动态：分类标签点选 + 手动补充 + 已选管理） -->
+      <fieldset class="group">
+        <legend>食材清单</legend>
+
+        <!-- 搜索框：标签多时可按名称/分类过滤 -->
+        <div class="ing-search">
+          <input type="text" id="ing-search" placeholder="🔍 搜索食材，如 西红柿 / 调料" />
+        </div>
+
+        <!-- 分类导航 Tabs：动态生成，新增分类自动多出一个 Tab -->
+        <div id="ing-tabs" class="ing-tabs"></div>
+
+        <!-- 分类标签：点击即加入已选，再次点击取消 -->
+        <div id="ing-categories" class="ing-categories"></div>
+
+        <!-- 手动补充入口：必填「名称」+「分类」，自定义食材归入对应分类方块并本地保存 -->
+        <div class="ing-manual">
+          <input type="text" id="manual-name" placeholder="自定义食材，如 芝士" />
+          <select id="manual-cat">
+            <option value="">请选择分类</option>
+          </select>
+          <input type="text" id="manual-cat-new" class="manual-cat-new" placeholder="输入新分类名" style="display:none" />
+          <button type="button" id="manual-add" class="btn-add-inline">添加</button>
+        </div>
+        <p class="ing-user-hint">提示：自定义食材会归入上方对应分类，并保存到本浏览器，下次打开仍在。</p>
+        <button type="button" id="reset-ing" class="link-btn">恢复默认食材库</button>
+
+        <!-- 已选食材（可编辑 chip，可改用量 / 删除） -->
+        <div id="ingredient-list" class="ing-selected"></div>
+      </fieldset>
+
+      <!-- 制作步骤（动态） -->
+      <fieldset class="group">
+        <legend>制作步骤</legend>
+        <div id="step-list" class="dynamic-list"></div>
+        <button type="button" id="add-step" class="btn-add">＋ 添加步骤</button>
+      </fieldset>
+    </section>
+
+    <!-- ============ 右栏：预览区 ============ -->
+    <section class="preview-pane" aria-label="实时预览区">
+      <h2 class="panel-title">② 实时预览</h2>
+
+      <div class="preview-toolbar">
+        <label class="tpl-picker">
+          <span>排版模板</span>
+          <select id="template-select"></select>
+        </label>
+        <div class="toolbar-actions">
+          <button type="button" id="save-btn" class="btn-save">💾 保存到我的菜单</button>
+          <button type="button" id="export-btn" class="btn-export">⬇ 导出为图片</button>
+        </div>
+      </div>
+
+      <div class="preview-stage">
+        <!-- 真正被截图导出的是这个容器内部的内容 -->
+        <div id="card-root" class="card-root"></div>
+      </div>
+
+      <p class="hint">提示：导出的是上方卡片本身，建议选好模板、填好内容后再导出。</p>
+    </section>
+  </main>
+
+  <!-- 我的菜单（抽屉） -->
+  <div id="recipe-drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-mask" data-close></div>
+    <aside class="drawer-panel" role="dialog" aria-label="我的菜单">
+      <div class="drawer-head">
+        <h3>📖 我的菜单</h3>
+        <button type="button" class="drawer-close" data-close aria-label="关闭">✕</button>
+      </div>
+      <div class="drawer-search">
+        <input type="text" id="lib-search" placeholder="🔍 搜索菜名或食材，如 牛肉" />
+      </div>
+      <div id="lib-list" class="lib-grid"></div>
+    </aside>
+  </div>
+
+  <!-- 脚本按依赖顺序加载（非 ES Module，可直接双击 index.html 打开） -->
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/templates.js"></script>
+  <script src="assets/js/form.js"></script>
+  <script src="assets/js/recipe-lib.js"></script>
+  <script src="assets/js/preview.js"></script>
+  <script src="assets/js/export.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

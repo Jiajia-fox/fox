@@ -1,0 +1,189 @@
+<!-- pages/index/index.wxml -->
+<view class="page">
+
+  <!-- 顶部工具栏 -->
+  <view class="topbar">
+    <view class="tpl-picker">
+      <text class="tpl-label">模板</text>
+      <picker mode="selector" range="{{templates}}" range-key="label" value="{{templateIndex}}" bindchange="onTemplateChange">
+        <view class="tpl-value">{{templates[templateIndex].label}} ▾</view>
+      </picker>
+    </view>
+    <view class="top-actions">
+      <button class="btn btn-ghost mini" bindtap="openMenu">📖 我的菜单</button>
+      <button class="btn btn-primary mini" bindtap="saveToMenu">💾 保存</button>
+      <button class="btn btn-primary mini" bindtap="exportPng">⬇ 导出</button>
+    </view>
+  </view>
+
+  <scroll-view scroll-y class="editor">
+
+    <!-- 基本信息 -->
+    <view class="section card">
+      <view class="sec-title">基本信息</view>
+      <view class="field">
+        <text class="label">食谱名称</text>
+        <input class="input" placeholder="如：番茄炒蛋" value="{{meta.name}}" bindinput="onNameInput" />
+      </view>
+      <view class="field">
+        <text class="label">烹饪时长</text>
+        <input class="input" placeholder="如：20分钟" value="{{meta.duration}}" bindinput="onDurationInput" />
+      </view>
+      <view class="field">
+        <text class="label">难易程度</text>
+        <picker mode="selector" range="{{difficulties}}" value="{{difficultyIndex}}" bindchange="onDifficultyChange">
+          <view class="input picker-value">{{meta.difficulty}} ▾</view>
+        </picker>
+      </view>
+      <view class="field">
+        <text class="label">封面图</text>
+        <view class="cover-row">
+          <image wx:if="{{meta.cover}}" src="{{meta.cover}}" class="cover-img" mode="aspectFill" bindtap="chooseCover" />
+          <view wx:else class="cover-add" bindtap="chooseCover">＋ 上传封面</view>
+          <text wx:if="{{meta.cover}}" class="link-btn" bindtap="removeCover">移除</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 食材清单 -->
+    <view class="section card">
+      <view class="sec-title">食材清单</view>
+
+      <!-- 搜索框 -->
+      <view class="search-box">
+        <input class="input" placeholder="🔍 搜索食材，如 西红柿 / 凉拌" value="{{searchQuery}}" bindinput="onSearchInput" />
+      </view>
+
+      <!-- 分类 Tabs（动态派生） -->
+      <scroll-view scroll-x class="tabs" wx:if="{{categories.length}}">
+        <view
+          wx:for="{{categories}}"
+          wx:key="*this"
+          class="tab {{activeCategory === item ? 'active' : ''}}"
+          data-cat="{{item}}"
+          bindtap="switchCategory">{{item}}</view>
+      </scroll-view>
+
+      <!-- 当前分类的标签方块 -->
+      <view class="tags" wx:if="{{catTags.length}}">
+        <view
+          wx:for="{{catTags}}"
+          wx:key="name"
+          class="tag {{item.selected ? 'selected' : ''}}"
+          data-name="{{item.name}}"
+          bindtap="toggleTag">{{item.name}}</view>
+      </view>
+      <view wx:else class="empty-tip">该分类下没有匹配的食材</view>
+
+      <!-- 已选 chip 管理 -->
+      <view class="selected-wrap" wx:if="{{selected.length}}">
+        <view class="sub-title">已选食材</view>
+        <view class="chips">
+          <view class="chip" wx:for="{{selected}}" wx:key="id">
+            <text class="chip-name">{{item.name}}</text>
+            <input class="chip-amt" placeholder="用量" value="{{item.amount}}" data-index="{{index}}" bindinput="onAmountInput" />
+            <text class="chip-flash" data-index="{{index}}" bindtap="openPop">⚡</text>
+            <text class="chip-del" data-index="{{index}}" bindtap="removeSelected">✕</text>
+            <!-- 用量快捷弹层 -->
+            <view wx:if="{{popIndex === index}}" class="amt-pop">
+              <view class="amt-item" wx:for="{{quickAmounts}}" wx:key="*this" wx:for-item="amt" data-index="{{index}}" data-val="{{amt}}" bindtap="chooseQuick">{{amt}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 手动添加自定义食材（必选分类，归入对应分类） -->
+      <view class="manual">
+        <view class="manual-toggle" bindtap="toggleManual">{{showManual ? '收起 ▲' : '＋ 手动添加自定义食材'}}</view>
+        <view wx:if="{{showManual}}" class="manual-form">
+          <input class="input" placeholder="食材名称，如 芝士" value="{{manualName}}" bindinput="onManualName" />
+          <picker mode="selector" range="{{manualCatOptions}}" value="{{manualCatIndex}}" bindchange="onManualCatChange">
+            <view class="input picker-value">{{manualCatOptions[manualCatIndex]}} ▾</view>
+          </picker>
+          <input wx:if="{{manualCatIndex === categories.length}}" class="input" placeholder="输入新分类名" value="{{manualCustom}}" bindinput="onManualCustom" />
+          <button class="btn btn-primary" bindtap="confirmManual">添加并归入分类</button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 制作步骤 -->
+    <view class="section card">
+      <view class="sec-title">制作步骤</view>
+      <view class="step" wx:for="{{steps}}" wx:key="id">
+        <view class="step-head">
+          <text class="step-idx">步骤 {{index + 1}}</text>
+          <text class="chip-del" data-index="{{index}}" bindtap="removeStep">✕</text>
+        </view>
+        <textarea class="step-text" placeholder="描述这一步的操作…" value="{{item.text}}" data-index="{{index}}" bindinput="onStepText" />
+        <view class="step-img-row">
+          <image wx:if="{{item.image}}" src="{{item.image}}" class="step-thumb" mode="aspectFill" bindtap="removeStepImage" data-index="{{index}}" />
+          <view wx:else class="step-img-add" data-index="{{index}}" bindtap="chooseStepImage">＋ 步骤配图</view>
+        </view>
+      </view>
+      <button class="btn btn-ghost add-step" bindtap="addStep">＋ 添加步骤</button>
+    </view>
+
+    <!-- 实时预览 -->
+    <view class="section card">
+      <view class="sec-title">实时预览</view>
+
+      <!-- 简约排版 -->
+      <view wx:if="{{template === 'minimal'}}" class="prev prev-minimal">
+        <image wx:if="{{preview.cover}}" src="{{preview.cover}}" class="prev-cover" mode="aspectFill" />
+        <view class="prev-title">{{preview.name || '未命名食谱'}}</view>
+        <view class="prev-meta">{{preview.duration}}　{{preview.difficulty}}</view>
+        <view class="prev-block">
+          <view class="prev-h">食材</view>
+          <view wx:for="{{preview.ingredients}}" wx:key="name" class="prev-line">· {{item.name}} <text class="prev-amt">{{item.amount}}</text></view>
+          <view wx:if="{{preview.ingredients.length === 0}}" class="prev-line dim">（暂无）</view>
+        </view>
+        <view class="prev-block">
+          <view class="prev-h">做法</view>
+          <view wx:for="{{preview.steps}}" wx:key="index" class="prev-step">{{index + 1}}. {{item.text}}</view>
+        </view>
+      </view>
+
+      <!-- 拍立得风 -->
+      <view wx:elif="{{template === 'polaroid'}}" class="prev prev-polaroid">
+        <view class="polaroid">
+          <image wx:if="{{preview.cover}}" src="{{preview.cover}}" class="polaroid-img" mode="aspectFill" />
+          <view wx:else class="polaroid-img placeholder">无封面</view>
+          <view class="polaroid-cap">{{preview.name || '未命名食谱'}}</view>
+        </view>
+        <view class="prev-meta center">{{preview.duration}}　{{preview.difficulty}}</view>
+        <view class="prev-block">
+          <view class="prev-h">食材</view>
+          <view wx:for="{{preview.ingredients}}" wx:key="name" class="prev-line">· {{item.name}} <text class="prev-amt">{{item.amount}}</text></view>
+        </view>
+        <view class="prev-block">
+          <view class="prev-h">做法</view>
+          <view wx:for="{{preview.steps}}" wx:key="index" class="prev-step">{{index + 1}}. {{item.text}}</view>
+        </view>
+      </view>
+
+      <!-- 图文相间 -->
+      <view wx:else class="prev prev-magazine">
+        <view class="mag-head">
+          <image wx:if="{{preview.cover}}" src="{{preview.cover}}" class="mag-cover" mode="aspectFill" />
+          <view class="mag-titlebox">
+            <view class="prev-title">{{preview.name || '未命名食谱'}}</view>
+            <view class="prev-meta">{{preview.duration}}　{{preview.difficulty}}</view>
+          </view>
+        </view>
+        <view class="prev-block">
+          <view class="prev-h">食材</view>
+          <view wx:for="{{preview.ingredients}}" wx:key="name" class="prev-line">· {{item.name}} <text class="prev-amt">{{item.amount}}</text></view>
+        </view>
+        <view class="prev-block">
+          <view class="prev-h">做法</view>
+          <view wx:for="{{preview.steps}}" wx:key="index" class="prev-step">{{index + 1}}. {{item.text}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view style="height:40rpx;"></view>
+  </scroll-view>
+
+  <!-- 导出用离屏 canvas（真实绘制目标，不在视图内） -->
+  <canvas type="2d" id="exportCanvas" class="export-canvas"></canvas>
+</view>

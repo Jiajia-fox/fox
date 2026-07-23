@@ -1,0 +1,42 @@
+/* app.wxss —— 全局基础样式 */
+page {
+  --primary: #ff7a45;
+  --primary-soft: #fff1ea;
+  --ink: #2b2b2b;
+  --muted: #8a8a8a;
+  --line: #ececec;
+  --bg: #f6f7fb;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+}
+
+view, text, input, textarea, button, scroll-view, image {
+  box-sizing: border-box;
+}
+
+/* 通用按钮 */
+.btn {
+  border-radius: 999rpx;
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+.btn-ghost {
+  background: #fff;
+  color: var(--primary);
+  border: 1rpx solid var(--primary);
+}
+
+/* 卡片容器 */
+.card {
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 28rpx;
+  margin: 20rpx;
+  box-shadow: 0 6rpx 24rpx rgba(0, 0, 0, 0.04);
+}

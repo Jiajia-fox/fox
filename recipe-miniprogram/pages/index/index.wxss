@@ -1,0 +1,114 @@
+/* pages/index/index.wxss */
+.page { height: 100vh; display: flex; flex-direction: column; }
+
+/* 顶部工具栏 */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16rpx 24rpx; background: #fff; border-bottom: 1rpx solid var(--line);
+}
+.tpl-picker { display: flex; align-items: center; }
+.tpl-label { font-size: 26rpx; color: var(--muted); margin-right: 12rpx; }
+.tpl-value { font-size: 28rpx; color: var(--ink); padding: 8rpx 16rpx; background: var(--primary-soft); border-radius: 12rpx; }
+.top-actions { display: flex; gap: 12rpx; }
+.btn.mini { font-size: 24rpx; padding: 8rpx 20rpx; margin: 0; }
+
+/* 编辑滚动区 */
+.editor { flex: 1; }
+.section { margin: 20rpx; }
+.sec-title { font-size: 30rpx; font-weight: 600; margin-bottom: 18rpx; }
+.sub-title { font-size: 26rpx; color: var(--muted); margin: 16rpx 0 10rpx; }
+
+/* 字段 */
+.field { display: flex; align-items: center; margin-bottom: 18rpx; }
+.label { width: 150rpx; font-size: 27rpx; color: var(--muted); }
+.input {
+  flex: 1; background: #f6f7fb; border-radius: 12rpx; padding: 16rpx 20rpx; font-size: 28rpx;
+}
+.picker-value { background: #f6f7fb; border-radius: 12rpx; padding: 16rpx 20rpx; font-size: 28rpx; }
+
+/* 封面 */
+.cover-row { display: flex; align-items: center; gap: 16rpx; flex: 1; }
+.cover-img { width: 140rpx; height: 140rpx; border-radius: 12rpx; }
+.cover-add { width: 140rpx; height: 140rpx; border: 1rpx dashed var(--primary); border-radius: 12rpx; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 24rpx; }
+.link-btn { color: var(--primary); font-size: 25rpx; }
+
+/* 搜索 */
+.search-box { margin-bottom: 16rpx; }
+
+/* 分类 Tabs */
+.tabs { white-space: nowrap; margin-bottom: 16rpx; }
+.tab {
+  display: inline-block; padding: 10rpx 26rpx; margin-right: 12rpx;
+  background: #f1f2f6; border-radius: 999rpx; font-size: 26rpx; color: var(--muted);
+}
+.tab.active { background: var(--primary); color: #fff; }
+
+/* 标签方块 */
+.tags { display: flex; flex-wrap: wrap; gap: 14rpx; }
+.tag {
+  padding: 12rpx 24rpx; background: #f6f7fb; border-radius: 12rpx;
+  font-size: 27rpx; color: var(--ink); border: 1rpx solid transparent;
+}
+.tag.selected { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); font-weight: 600; }
+.empty-tip { font-size: 25rpx; color: var(--muted); padding: 10rpx 0; }
+
+/* 已选 chip */
+.selected-wrap { margin-top: 20rpx; border-top: 1rpx dashed var(--line); padding-top: 16rpx; }
+.chips { display: flex; flex-wrap: wrap; gap: 14rpx; }
+.chip {
+  position: relative; display: flex; align-items: center; gap: 8rpx;
+  background: #fff; border: 1rpx solid var(--primary); border-radius: 999rpx; padding: 8rpx 14rpx;
+}
+.chip-name { font-size: 26rpx; color: var(--ink); }
+.chip-amt { width: 110rpx; font-size: 24rpx; color: var(--muted); }
+.chip-flash { font-size: 26rpx; color: var(--primary); padding: 0 4rpx; }
+.chip-del { font-size: 24rpx; color: #ff5a5a; padding: 0 4rpx; }
+.amt-pop {
+  position: absolute; top: 60rpx; left: 0; z-index: 20;
+  background: #fff; border: 1rpx solid var(--line); border-radius: 12rpx;
+  box-shadow: 0 6rpx 24rpx rgba(0,0,0,.1); display: flex; flex-wrap: wrap; width: 360rpx; padding: 10rpx;
+}
+.amt-item { padding: 10rpx 18rpx; font-size: 24rpx; background: #f6f7fb; border-radius: 10rpx; margin: 6rpx; }
+
+/* 手动添加 */
+.manual { margin-top: 18rpx; }
+.manual-toggle { font-size: 26rpx; color: var(--primary); padding: 10rpx 0; }
+.manual-form { display: flex; flex-direction: column; gap: 14rpx; }
+
+/* 步骤 */
+.step { background: #f6f7fb; border-radius: 16rpx; padding: 18rpx; margin-bottom: 16rpx; }
+.step-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10rpx; }
+.step-idx { font-size: 27rpx; font-weight: 600; }
+.step-text { width: 100%; height: 130rpx; background: #fff; border-radius: 12rpx; padding: 16rpx; font-size: 27rpx; }
+.step-img-row { margin-top: 10rpx; }
+.step-thumb { width: 160rpx; height: 160rpx; border-radius: 12rpx; }
+.step-img-add { width: 160rpx; height: 160rpx; border: 1rpx dashed var(--primary); border-radius: 12rpx; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 24rpx; }
+.add-step { width: 100%; margin-top: 6rpx; }
+
+/* 预览 */
+.prev { background: #fff; border: 1rpx solid var(--line); border-radius: 16rpx; padding: 24rpx; }
+.prev-cover { width: 100%; height: 320rpx; border-radius: 12rpx; margin-bottom: 14rpx; }
+.prev-title { font-size: 36rpx; font-weight: 700; text-align: center; }
+.prev-meta { font-size: 25rpx; color: var(--muted); text-align: center; margin: 8rpx 0 16rpx; }
+.prev-meta.center { text-align: center; }
+.prev-block { margin-top: 14rpx; }
+.prev-h { font-size: 28rpx; font-weight: 600; color: var(--primary); margin-bottom: 8rpx; }
+.prev-line { font-size: 27rpx; line-height: 1.8; }
+.prev-amt { color: var(--muted); font-size: 24rpx; }
+.prev-step { font-size: 26rpx; line-height: 1.7; margin-bottom: 6rpx; }
+.dim { color: var(--muted); }
+
+/* 拍立得 */
+.prev-polaroid { background: #fdfdfd; }
+.polaroid { background: #fff; padding: 16rpx 16rpx 0; box-shadow: 0 8rpx 20rpx rgba(0,0,0,.08); }
+.polaroid-img { width: 100%; height: 360rpx; }
+.polaroid-img.placeholder { display: flex; align-items: center; justify-content: center; color: var(--muted); background: #f0f0f0; }
+.polaroid-cap { text-align: center; padding: 18rpx 0; font-size: 30rpx; font-weight: 600; }
+
+/* 图文相间 */
+.mag-head { display: flex; gap: 18rpx; align-items: center; margin-bottom: 16rpx; }
+.mag-cover { width: 200rpx; height: 200rpx; border-radius: 14rpx; }
+.mag-titlebox { flex: 1; }
+
+/* 导出离屏 canvas（不显示在视图内） */
+.export-canvas { position: fixed; left: -9999px; top: 0; width: 600px; height: 1000px; }

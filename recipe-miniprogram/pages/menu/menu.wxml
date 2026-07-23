@@ -1,0 +1,85 @@
+<!-- pages/menu/menu.wxml -->
+<view class="menu-page">
+
+  <!-- 搜索栏 -->
+  <view class="menu-bar">
+    <input class="menu-search" placeholder="🔍 搜索菜名或食材，如 牛肉" bindinput="onSearchInput" />
+    <text class="menu-count">共 {{total}} 道</text>
+  </view>
+
+  <view wx:if="{{list.length === 0}}" class="menu-empty">
+    <text>还没有保存的食谱</text>
+    <text class="dim">回到首页编辑后点「💾 保存」即可</text>
+  </view>
+
+  <!-- 菜谱列表：点击卡片直接展开详情（浏览模式） -->
+  <view class="menu-grid">
+    <view class="lib-card" wx:for="{{list}}" wx:key="id" data-recipe="{{item._raw}}" bindtap="openDetail">
+      <image wx:if="{{item.cover}}" src="{{item.cover}}" class="lib-cover" mode="aspectFill" />
+      <view wx:else class="lib-cover placeholder">无封面</view>
+      <view class="lib-body">
+        <view class="lib-name">{{item.name}}</view>
+        <view class="lib-summary">{{item.summary}}</view>
+        <view class="lib-meta">{{item.difficulty}}　{{item.duration}}　{{item.createdAt}}</view>
+      </view>
+      <view class="lib-actions">
+        <text class="lib-view">查看详情 ›</text>
+        <text class="lib-del" data-id="{{item.id}}" data-name="{{item.name}}" catchtap="onDelete">删除</text>
+      </view>
+    </view>
+  </view>
+
+  <view style="height:40rpx;"></view>
+
+  <!-- 食谱详情抽屉（底部弹出，原地浏览教程） -->
+  <view wx:if="{{detailVisible}}" class="detail-mask" bindtap="closeDetail">
+    <view class="detail-sheet" catchtap="noop">
+
+      <view class="detail-close" catchtap="closeDetail">✕</view>
+
+      <scroll-view scroll-y class="detail-scroll">
+        <image wx:if="{{detail.cover}}" src="{{detail.cover}}" class="detail-cover" mode="aspectFill" />
+        <view wx:else class="detail-cover placeholder">无封面</view>
+
+        <view class="detail-title">{{detail.name || '未命名食谱'}}</view>
+
+        <view class="detail-meta">
+          <text wx:if="{{detail.duration}}" class="chip-meta">⏱ {{detail.duration}}</text>
+          <text wx:if="{{detail.difficulty}}" class="chip-meta">🔥 {{detail.difficulty}}</text>
+        </view>
+
+        <!-- 食材清单（小方块用量） -->
+        <view class="detail-sec">
+          <view class="detail-h">🥬 食材清单</view>
+          <view wx:if="{{detail.ingredients.length === 0}}" class="detail-empty">（暂无食材）</view>
+          <view wx:for="{{detail.ingredients}}" wx:key="name" class="ing-row">
+            <text class="ing-name">· {{item.name}}</text>
+            <text class="ing-amt">{{item.amount}}</text>
+          </view>
+        </view>
+
+        <!-- 制作步骤（清晰排版教程） -->
+        <view class="detail-sec">
+          <view class="detail-h">🍳 制作步骤</view>
+          <view wx:if="{{detail.steps.length === 0}}" class="detail-empty">（暂无步骤）</view>
+          <view wx:for="{{detail.steps}}" wx:key="index" class="step-row">
+            <text class="step-num">{{index + 1}}</text>
+            <text class="step-text">{{item.text || '（未填写）'}}</text>
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- 底部操作：区分浏览与编辑 -->
+      <view class="detail-actions">
+        <button class="btn btn-ghost" data-recipe="{{detail}}" bindtap="exportImage">⬇ 导出为图片</button>
+        <button class="btn btn-primary" data-recipe="{{detail}}" bindtap="onEdit">✏️ 编辑此食谱</button>
+      </view>
+
+      <button class="btn btn-share" open-type="share">📤 转发给好友</button>
+
+    </view>
+  </view>
+
+  <!-- 导出用离屏 canvas（真实绘制目标，不在视图内） -->
+  <canvas type="2d" id="exportCanvas" class="export-canvas"></canvas>
+</view>

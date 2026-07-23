@@ -1,0 +1,80 @@
+/* pages/menu/menu.wxss */
+.menu-page { min-height: 100vh; padding: 20rpx; }
+.menu-bar { display: flex; align-items: center; gap: 16rpx; padding: 10rpx 0 20rpx; }
+.menu-search { flex: 1; background: #fff; border-radius: 999rpx; padding: 18rpx 28rpx; font-size: 28rpx; box-shadow: 0 4rpx 16rpx rgba(0,0,0,.04); }
+.menu-count { font-size: 25rpx; color: var(--muted); }
+
+.menu-empty { display: flex; flex-direction: column; align-items: center; gap: 12rpx; padding: 120rpx 0; color: var(--ink); font-size: 28rpx; }
+.menu-empty .dim { color: var(--muted); font-size: 24rpx; }
+
+.menu-grid { display: flex; flex-direction: column; gap: 20rpx; }
+
+/* 列表卡片（可点击展开详情） */
+.lib-card { background: #fff; border-radius: 20rpx; overflow: hidden; box-shadow: 0 6rpx 24rpx rgba(0,0,0,.05); transition: transform .15s ease; }
+.lib-card:active { transform: scale(.985); }
+.lib-cover { width: 100%; height: 280rpx; display: block; }
+.lib-cover.placeholder { display: flex; align-items: center; justify-content: center; background: #f0f0f0; color: var(--muted); font-size: 26rpx; }
+.lib-body { padding: 18rpx 22rpx 6rpx; }
+.lib-name { font-size: 31rpx; font-weight: 700; }
+.lib-summary { font-size: 25rpx; color: var(--muted); margin: 8rpx 0; }
+.lib-meta { font-size: 23rpx; color: #b0b0b0; }
+.lib-actions { display: flex; align-items: center; justify-content: space-between; padding: 14rpx 22rpx 20rpx; }
+.lib-view { color: var(--primary); font-size: 25rpx; font-weight: 600; }
+.lib-del { color: #ff5a5a; font-size: 25rpx; padding: 8rpx 12rpx; }
+
+/* ============ 食谱详情抽屉（底部弹出） ============ */
+.detail-mask {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0;
+  background: rgba(0,0,0,.5);
+  display: flex; align-items: flex-end; justify-content: center;
+  z-index: 999;
+}
+.detail-sheet {
+  position: relative;
+  width: 100%;
+  max-height: 88vh;
+  background: #fff;
+  border-radius: 28rpx 28rpx 0 0;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  animation: sheetUp .25s ease;
+}
+@keyframes sheetUp { from { transform: translateY(40rpx); opacity: .6; } to { transform: translateY(0); opacity: 1; } }
+
+.detail-close {
+  position: absolute; right: 24rpx; top: 24rpx; z-index: 2;
+  width: 56rpx; height: 56rpx; line-height: 56rpx; text-align: center;
+  border-radius: 50%; background: rgba(0,0,0,.4); color: #fff; font-size: 28rpx;
+}
+.detail-scroll { flex: 1; }
+.detail-cover { width: 100%; height: 360rpx; display: block; }
+.detail-cover.placeholder { display: flex; align-items: center; justify-content: center; background: #f0f0f0; color: var(--muted); font-size: 26rpx; }
+.detail-title { font-size: 40rpx; font-weight: 800; padding: 28rpx 32rpx 8rpx; }
+.detail-meta { display: flex; gap: 16rpx; padding: 0 32rpx 10rpx; flex-wrap: wrap; }
+.chip-meta { background: var(--primary-soft); color: var(--primary); font-size: 24rpx; padding: 8rpx 20rpx; border-radius: 999rpx; }
+
+.detail-sec { padding: 22rpx 32rpx; }
+.detail-h { font-size: 31rpx; font-weight: 700; margin-bottom: 16rpx; }
+.detail-empty { color: var(--muted); font-size: 26rpx; }
+
+.ing-row { display: flex; justify-content: space-between; align-items: baseline; padding: 12rpx 0; border-bottom: 1rpx solid var(--line); }
+.ing-name { font-size: 28rpx; }
+.ing-amt { font-size: 26rpx; color: var(--primary); font-weight: 600; padding-left: 20rpx; }
+
+.step-row { display: flex; gap: 18rpx; padding: 16rpx 0; border-bottom: 1rpx solid var(--line); }
+.step-num { flex: none; width: 44rpx; height: 44rpx; line-height: 44rpx; text-align: center; border-radius: 50%; background: var(--primary); color: #fff; font-size: 24rpx; font-weight: 700; }
+.step-text { flex: 1; font-size: 28rpx; line-height: 1.6; }
+
+.detail-actions {
+  display: flex; gap: 20rpx; padding: 22rpx 32rpx 0;
+  border-top: 1rpx solid var(--line); background: #fff;
+}
+.detail-actions .btn { flex: 1; margin: 0; font-size: 28rpx; padding: 18rpx 0; }
+.btn-share {
+  margin: 18rpx 32rpx calc(22rpx + env(safe-area-inset-bottom));
+  background: var(--primary-soft); color: var(--primary);
+  font-size: 28rpx; padding: 18rpx 0;
+}
+
+/* 导出离屏 canvas（不显示在视图内） */
+.export-canvas { position: fixed; left: -9999px; top: 0; width: 600px; height: 1000px; }
