@@ -22,3 +22,8 @@ node_modules/
 # 环境变量
 .env
 .env.local
+
+# Local assistant and developer state
+.claude/settings.local.json
+.workbuddy/memory/
+recipe-miniprogram/project.private.config.json
